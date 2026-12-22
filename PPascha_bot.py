@@ -1,9 +1,3 @@
-Bot Telegram avec IA, Sport FIFA et Jeux de Crash
-Ce bot Telegram complet en Python intègre des fonctionnalités d'intelligence artificielle, des scores/informations sur le sport FIFA et des jeux de crash interactifs.
-Prérequis
-Installez les dépendances nécessaires :
-pip install python-telegram-bot requests
-Code Source Complet (bot.py)
 import os
 import random
 import logging
@@ -73,8 +67,3 @@ def main():
     application.run_polling()
 if __name__ == '__main__':
     main()
-Instructions de Lancement
-1. Remplacez VOTRE_TOKEN_BOT_TELEGRAM par le token fourni par @BotFather.
-2. Lancez le script dans votre terminal :
-`
-python bot.py
