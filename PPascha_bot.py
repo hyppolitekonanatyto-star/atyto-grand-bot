@@ -42,7 +42,7 @@ async def fetch_api_sports(
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text("Bot opérationnel !")
 
-if name == "main":
+    if__name__=='__main':.
     TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
     if not TOKEN:
         raise ValueError("Token Telegram manquant")
