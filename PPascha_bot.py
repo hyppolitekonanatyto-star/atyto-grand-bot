@@ -16,7 +16,7 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
    user_name = update.effective_user.first_name
    welcome_message = (
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO).
-        "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
+"Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
         "⚽ /fifa - Obtenir les dernières actus/scores FIFA\n"
         "🚀 /crash - Jouer au mini-jeu de Crash\n"
         "💬 Envoyez n'importe quel message pour discuter avec l'IA !"
@@ -33,8 +33,8 @@ async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     ]
     selection = random.choice(matchs)
     await update.message.reply_text(f"🏆 Actualités & Scores FIFA :\n\n{selection}")
-# --- Mini-jeu de Crash ---
-async def crash_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+ # --- Mini-jeu de Crash ---
+ async def crash_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🚀 Le jeu de Crash commence ! Accrochez-vous...")
     
     # Simulation de la fusée qui monte
@@ -56,7 +56,7 @@ async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Simulation de réponse IA basique (à connecter à une API LLM comme OpenAI / Gemini)
     response = f"🤖 [IA] J'ai bien reçu votre message : \"{user_text}\". Comment puis-je vous aider davantage ?"
     await update.message.reply_text(response)
-def main():
+    def main():
     application = ApplicationBuilder().token(TOKEN).build()
     # Enregistrement des gestionnaires
     application.add_handler(CommandHandler("start", start))
@@ -64,8 +64,8 @@ def main():
     application.add_handler(CommandHandler("crash", crash_command))
     application.add_handler(MessageHandler(filters.TEXT & (~filters.COMMAND), handle_message))
     print("Bot démarré avec succès...")
-    application.run_polling()
-if name == 'main':
+    application.run_polling(
+    if name == 'main':
     main()
 Instructions de Lancement
 1. Remplacez `VOTRE_TOKEN_BOT_TELEGRAM` par le token fourni par @BotFather.
