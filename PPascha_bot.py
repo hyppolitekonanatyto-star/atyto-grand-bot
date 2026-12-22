@@ -12,8 +12,8 @@ async def fetch_api_sports(endpoint, params=None):
     now = os.times().elapsed  # ou time.time()
     ttl = 300
     if cache_key in _api_cache:
-   expiry, cached_data = _api_cache[cache_key]
-     if now < expiry:
+    expiry, cached_data = _api_cache[cache_key]
+    if now < expiry:
             return cached_data
 
     url = f"{API_SPORTS_BASE_URL}/{endpoint}"
