@@ -17,25 +17,25 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
    welcome_message = (
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO).
 "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
-        "⚽ /fifa - Obtenir les dernières actus/scores FIFA\n"
-        "🚀 /crash - Jouer au mini-jeu de Crash\n"
-        "💬 Envoyez n'importe quel message pour discuter avec l'IA !"
+   "/fifa - Obtenir les dernières actus/scores FIFA\n"
+    "/crash - Jouer au mini-jeu de Crash\n"
+    Envoyez n'importe quel message pour discuter avec l'IA !"
     )
     await update.message.reply_text(welcome_message)
 # --- Fonctionnalité Sport FIFA ---
 async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Simulation de scores ou d'actus FIFA
     matchs = [
-        "⚽ France vs Brésil : 2 - 1 (En direct / Terminé)",
-        "⚽ Argentine vs Allemagne : 1 - 1",
-        "⚽ Maroc vs Portugal : 3 - 2",
-        "⚽ Angleterre vs Espagne : 0 - 2"
+        "France vs Brésil : 2 - 1 (En direct / Terminé)",
+        "Argentine vs Allemagne : 1 - 1",
+        "Maroc vs Portugal : 3 - 2",
+        "Angleterre vs Espagne : 0 - 2"
     ]
     selection = random.choice(matchs)
-    await update.message.reply_text(f"🏆 Actualités & Scores FIFA :\n\n{selection}")
+    await update.message.reply_text(f" Actualités & Scores FIFA :\n\n{selection}")
  # --- Mini-jeu de Crash ---
  async def crash_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("🚀 Le jeu de Crash commence ! Accrochez-vous...")
+    await update.message.reply_text(" Le jeu de Crash commence ! Accrochez-vous...")
     
     # Simulation de la fusée qui monte
     multiplier = 1.00
@@ -43,18 +43,18 @@ async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     
     # Simulation du multiplicateur (dans un vrai bot, utiliser async sleep ou des messages dynamiques)
     if crash_point < 1.50:
-        msg = f"💥 Crash instantané à {crash_point}x ! Dommage !"
+        msg = f" Crash instantané à {crash_point}x ! Dommage !"
     elif crash_point < 2.50:
-        msg = f"📈 La fusée a craché à {crash_point}x."
+        msg = f" La fusée a craché à {crash_point}x."
     else:
-        msg = f"🚀 Super vol ! La fusée s'est envolée jusqu'à {crash_point}x !"
+        msg = f" Super vol ! La fusée s'est envolée jusqu'à {crash_point}x !"
         
     await update.message.reply_text(msg)
 # --- Gestionnaire de messages IA / Chat ---
 async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
     user_text = update.message.text
     # Simulation de réponse IA basique (à connecter à une API LLM comme OpenAI / Gemini)
-    response = f"🤖 [IA] J'ai bien reçu votre message : \"{user_text}\". Comment puis-je vous aider davantage ?"
+    response = f"[IA] J'ai bien reçu votre message : \"{user_text}\". Comment puis-je vous aider davantage ?"
     await update.message.reply_text(response)
     def main():
     application = ApplicationBuilder().token(TOKEN).build()
