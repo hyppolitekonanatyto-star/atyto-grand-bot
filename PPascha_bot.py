@@ -3,7 +3,7 @@ import time
 import httpx
 from typing import Any, Optional
 from telegram import Update
-from telegram.ext import ContextTypes
+from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
 
 # Configuration requise
 API_SPORTS_KEY = os.getenv("API_SPORTS_KEY")
@@ -38,3 +38,16 @@ async def fetch_api_sports(
             _api_cache[cache_key] = (now + ttl, data)
 
     return data
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+    await update.message.reply_text("Bot opérationnel !")
+
+if name == "main":
+    TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+    if not TOKEN:
+        raise ValueError("Token Telegram manquant")
+
+    application = ApplicationBuilder().token(TOKEN).build()
+    application.add_handler(CommandHandler("start", start))
+
+    application.run_polling()
