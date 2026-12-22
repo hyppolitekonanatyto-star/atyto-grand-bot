@@ -13,7 +13,7 @@ logger = logging.getLogger(name)
 TOKEN = "VOTRE_TOKEN_BOT_TELEGRAM"
 # --- Commande /start ---
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_name = update.effective_user.first_name
+   user_name = update.effective_user.first_name
     welcome_message = (
         f"Bonjour {user_name} ! 🤖\n\n"
         "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
