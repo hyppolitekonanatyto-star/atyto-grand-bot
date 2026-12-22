@@ -18,10 +18,10 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
 logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO).
 "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
 "/fifa-Obtenir les dernières actus/scores FIFA\n"
- "/crash - Jouer au mini-jeu de Crash\n"
- Envoyez n'importe quel message pour discuter avec l'IA !"
-    )
-    await update.message.reply_text(welcome_message)
+"/crash - Jouer au mini-jeu de Crash\n"
+Envoyez n'importe quel message pour discuter avec l'IA !"
+)
+await update.message.reply_text(welcome_message)
 # --- Fonctionnalité Sport FIFA ---
 async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     # Simulation de scores ou d'actus FIFA
