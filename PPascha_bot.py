@@ -1,4 +1,4 @@
-​import os
+import os
 import random
 from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
 from telegram.ext import (
