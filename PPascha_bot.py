@@ -37,8 +37,16 @@ async def fetch_api_sports(
         if not data.get("errors"):
             _api_cache[cache_key] = (now + ttl, data)
 
-    return data
+  async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Recherche FIFA en cours...")
+  application.add_handler(CommandHandler("fifa", fifa_command))
 
+async def football_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Recherche football en cours...")
+application.add_handler(CommandHandler("football", football_command))
+async def crash_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    await update.message.reply_text("Analyse Crash en cours...")
+    application.add_handler(CommandHandler("crash", crash_command))
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
     await update.message.reply_text("Bot opérationnel !")
 
@@ -48,6 +56,5 @@ if __name__ == '__main__':
         raise ValueError("Token Telegram manquant")
 
     application = ApplicationBuilder().token(TOKEN).build()
-    application.add_handler(CommandHandler("start", start))
-
-    application.run_polling()
+    application.add_handler(CommandHandler("start", start)
+    
