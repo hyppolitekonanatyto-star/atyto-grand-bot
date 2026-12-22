@@ -1,14 +1,14 @@
-import os
+ import os
 import random
 import logging
 from telegram import Update
 from telegram.ext import ApplicationBuilder, ContextTypes, CommandHandler, MessageHandler, filters
 # Configuration des logs
 logging.basicConfig(
-  format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-   level=logging.INFO
+    format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
+    level=logging.INFO
 )
-logger = logging.getLogger(__name__)
+logger = logging.getLogger(name)
 # Token du Bot Telegram (à remplacer par votre token BotFather)
 TOKEN = "VOTRE_TOKEN_BOT_TELEGRAM"
 # --- Commande /start ---
@@ -32,7 +32,7 @@ async def fifa_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
         "⚽ Angleterre vs Espagne : 0 - 2"
     ]
     selection = random.choice(matchs)
-    await update.message.reply_text(f"🏆 **Actualités & Scores FIFA :**\n\n{selection}")
+    await update.message.reply_text(f"🏆 Actualités & Scores FIFA :\n\n{selection}")
 # --- Mini-jeu de Crash ---
 async def crash_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await update.message.reply_text("🚀 Le jeu de Crash commence ! Accrochez-vous...")
@@ -65,5 +65,9 @@ def main():
     application.add_handler(MessageHandler(filters.TEXT & (~filters.COMMAND), handle_message))
     print("Bot démarré avec succès...")
     application.run_polling()
-if __name__ == '__main__':
+if name == 'main':
     main()
+Instructions de Lancement
+1. Remplacez `VOTRE_TOKEN_BOT_TELEGRAM` par le token fourni par @BotFather.
+2. Lancez le script dans votre terminal :
+python bot.py
