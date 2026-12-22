@@ -15,7 +15,7 @@ TOKEN = "VOTRE_TOKEN_BOT_TELEGRAM"
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
    user_name = update.effective_user.first_name
    welcome_message = (
-        f'Bonjour name ! \n\n"
+logging.basicConfig(format='%(asctime)s - %(name)s - %(levelname)s - %(message)s', level=logging.INFO).
         "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
         "⚽ /fifa - Obtenir les dernières actus/scores FIFA\n"
         "🚀 /crash - Jouer au mini-jeu de Crash\n"
