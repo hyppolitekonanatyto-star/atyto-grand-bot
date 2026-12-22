@@ -1,50 +1,40 @@
 import os
-import threading
-from http.server import HTTPServer, BaseHTTPRequestHandler
+import time
+import httpx
+from typing import Any, Optional
 from telegram import Update
-from telegram.ext import ApplicationBuilder, CommandHandler, MessageHandler, ContextTypes, filters
-from google import genai
+from telegram.ext import ContextTypes
 
-TELEGRAM_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
-GEMINI_API_KEY = os.environ.get("GEMINI_API_KEY")
+# Configuration requise
+API_SPORTS_KEY = os.getenv("API_SPORTS_KEY")
+API_SPORTS_BASE_URL = "https://v3.football.api-sports.io"
+CACHE_TTL_SECONDS = 300
 
-client = genai.Client(api_key=GEMINI_API_KEY)
+_api_cache: dict[str, tuple[float, Any]] = {}
 
-class HealthHandler(BaseHTTPRequestHandler):
-    def do_GET(self):
-        self.send_response(200)
-        self.end_headers()
-        self.wfile.write(b"OK")
-    def log_message(self, format, *args):
-        return
+async def fetch_api_sports(
+    endpoint: str,
+    params: Optional[dict[str, Any]] = None,
+    ttl: int = CACHE_TTL_SECONDS,
+) -> dict[str, Any]:
+    sorted_params = tuple(sorted((params or {}).items()))
+    cache_key = f"{endpoint}:{sorted_params}"
+    now = time.monotonic()
 
-def start_health_server():
-    port = int(os.environ.get("PORT", 10000))
-    server = HTTPServer(("0.0.0.0", port), HealthHandler)
-    server.serve_forever()
+    if cache_key in _api_cache:
+        expires_at, cached_data = _api_cache[cache_key]
+        if now < expires_at:
+            return cached_data
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Salut ! Je suis ATYTO GRAND BOT. Pose-moi une question ou demande un pronostic sportif !")
+    headers = {"x-apisports-key": API_SPORTS_KEY}
+    url = f"{API_SPORTS_BASE_URL}/{endpoint.lstrip('/')}"
 
-async def handle_message(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user_text = update.message.text
-    try:
-        response = client.models.generate_content(
-            model="gemini-2.5-flash",
-            contents=user_text,
-        )
-        await update.message.reply_text(response.text)
-    except Exception as e:
-        await update.message.reply_text(f"Erreur IA : {e}")
+    async with httpx.AsyncClient(timeout=10.0) as client:
+        response = await client.get(url, headers=headers, params=params)
+        response.raise_for_status()
+        data = response.json()
 
-if name == "main":
-    if not TELEGRAM_TOKEN:
-        raise ValueError("La variable TELEGRAM_BOT_TOKEN est manquante.")
-    if not GEMINI_API_KEY:
-        raise ValueError("La variable GEMINI_API_KEY est manquante.")
-    threading.Thread(target=start_health_server, daemon=True).start()
-    app = ApplicationBuilder().token(TELEGRAM_TOKEN).build()
-    app.add_handler(CommandHandler("start", start))
-    app.add_handler(MessageHandler(filters.TEXT &amp; ~filters.COMMAND, handle_message))
-    print("Bot ATYTO GRAND BOT démarré...")
-    app.run_polling()
+        if not data.get("errors"):
+            _api_cache[cache_key] = (now + ttl, data)
+
+    return data
