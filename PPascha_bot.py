@@ -15,10 +15,10 @@ TOKEN = "VOTRE_TOKEN_BOT_TELEGRAM"
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
    user_name = update.effective_user.first_name
    welcome_message = (
-        f"Bonjour {user_name} ! 🤖\n\n"
-        "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
-        "⚽ /fifa - Obtenir les dernières actus/scores FIFA\n"
-        "🚀 /crash - Jouer au mini-jeu de Crash\n"
+        f"Bonjour {user_name} ! 🤖\n\n"
+        "Je suis votre bot Telegram intelligent. Voici les commandes disponibles :\n"
+        "⚽ /fifa - Obtenir les dernières actus/scores FIFA\n"
+        "🚀 /crash - Jouer au mini-jeu de Crash\n"
         "💬 Envoyez n'importe quel message pour discuter avec l'IA !"
     )
     await update.message.reply_text(welcome_message)
