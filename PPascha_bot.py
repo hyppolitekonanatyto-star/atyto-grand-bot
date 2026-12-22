@@ -6,7 +6,7 @@ from telegram.ext import ApplicationBuilder, ContextTypes, CommandHandler, Messa
 # Configuration des logs
 logging.basicConfig(
 format='%(asctime)s - %(name)s - %(levelname)s - %(message)s',
-    level=logging.INFO
+level=logging.INFO
 )
 logger = logging.getLogger(name)
 # Token du Bot Telegram (à remplacer par votre token BotFather)
