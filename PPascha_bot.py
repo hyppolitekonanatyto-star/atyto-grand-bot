@@ -7,7 +7,7 @@ CallbackQueryHandler,
 CommandHandler,
 ContextTypes,
 )
-TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")​
+TOKEN=os.getenv("TELEGRAM_BOT_TOKEN")​
 ​SOLDE_INITIAL = 1000
 soldes = {}
 ​MATCHS_FIFA = [
