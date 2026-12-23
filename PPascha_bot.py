@@ -15,7 +15,7 @@ from telegram.ext import (
 )
 
 # CONFIGURATION
-TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+TOKEN = os.getenv("BOT_TOKEN", "").strip()
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
