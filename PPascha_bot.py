@@ -1,66 +1,160 @@
 import os
+import logging
 import random
-from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+
+from telegram import (
+    InlineKeyboardButton,
+    InlineKeyboardMarkup,
+    Update,
+)
 from telegram.ext import (
-Application,
-CallbackQueryHandler,
-CommandHandler,
-ContextTypes,
+    Application,
+    CommandHandler,
+    CallbackQueryHandler,
+    ContextTypes,
 )
-TOKEN=os.getenv("TELEGRAM_BOT_TOKEN")​
-​SOLDE_INITIAL = 1000
-soldes = {}
-​MATCHS_FIFA = [
-{"id": "fifa_1", "equipe_a": "Real Madrid", "equipe_b": "Barcelona", "cote_a": 1.9, "cote_n": 3.4, "cote_b": 2.2},
-{"id": "fifa_2", "equipe_a": "PSG", "equipe_b": "Manchester City", "cote_a": 2.3, "cote_n": 3.3, "cote_b": 1.8},
-{"id": "fifa_3", "equipe_a": "Liverpool", "equipe_b": "Bayern Munich", "cote_a": 2.1, "cote_n": 3.2, "cote_b": 2.0},
+
+# CONFIGURATION
+TOKEN = os.getenv("TELEGRAM_BOT_TOKEN", "").strip()
+
+logging.basicConfig(
+    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+    level=logging.INFO,
+)
+
+# SOLDES FICTIFS
+SOLDES = {}
+SOLDE_INITIAL = 1000
+
+# MATCHS DE DEMONSTRATION
+MATCHS_FIFA = [
+    {
+        "equipe_a": "Real Madrid",
+        "equipe_b": "Barcelona",
+        "cote_a": 1.90,
+        "cote_n": 3.20,
+        "cote_b": 2.10,
+    },
+    {
+        "equipe_a": "PSG",
+        "equipe_b": "Manchester City",
+        "cote_a": 2.30,
+        "cote_n": 3.10,
+        "cote_b": 2.00,
+    },
+    {
+        "equipe_a": "Liverpool",
+        "equipe_b": "Bayern Munich",
+        "cote_a": 2.00,
+        "cote_n": 3.40,
+        "cote_b": 2.20,
+    },
 ]
-​def get_solde(user_id):
-if user_id not in soldes:
-soldes[user_id] = SOLDE_INITIAL
-return soldes[user_id]
-​def set_solde(user_id, montant):
-soldes[user_id] = max(0, int(montant))
-​def menu_principal():
-clavier = [
-[InlineKeyboardButton("FIFA Sport", callback_data="menu_fifa")],
-[InlineKeyboardButton("Jeu Crash", callback_data="menu_crash")],
-[InlineKeyboardButton("Mon Solde", callback_data="voir_solde")],
-]
-return InlineKeyboardMarkup(clavier)
-​async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-user_id = update.effective_user.id
-solde = get_solde(user_id)
-texte = (
-f"Bienvenue sur le bot FIFA et Crash.\n"
-f"Votre solde virtuel est de {solde} credits.\n"
-f"Choisissez une option ci-dessous :"
-)
-await update.message.reply_text(texte, reply_markup=menu_principal())
-​async def commande_solde(update: Update, context: ContextTypes.DEFAULT_TYPE):
-solde = get_solde(update.effective_user.id)
-await update.message.reply_text(f"Votre solde actuel : {solde} credits.")
-​async def commande_recharger(update: Update, context: ContextTypes.DEFAULT_TYPE):
-user_id = update.effective_user.id
-set_solde(user_id, get_solde(user_id) + 500)
-await update.message.reply_text(
-f"Rechargement effectue. Nouveau solde : {get_solde(user_id)} credits."
-)
-​async def commande_crash(update: Update, context: ContextTypes.DEFAULT_TYPE):
-user_id = update.effective_user.id
-if len(context.args) != 2:
-await update.message.reply_text(
-"Utilisation : /crash <mise> <multiplicateur>\n"
-"Exemple : /crash 100 2.0"
-)
-return
-​async def gestion_boutons(update: Update, context: ContextTypes.DEFAULT_TYPE):
-query = update.callback_query
-await query.answer()
-data = query.data
-user_id = query.from_user.id
-​def main():
-if TOKEN == "VOTRE_TOKEN_ICI":
-raise ValueError("Definissez la variable TELEGRAM_BOT_TOKEN avec votre vrai token.")
-​if name == "main":
-main()
+
+
+def get_solde(user_id):
+    if user_id not in SOLDES:
+        SOLDES[user_id] = SOLDE_INITIAL
+    return SOLDES[user_id]
+
+
+# MENU PRINCIPAL
+def menu_principal():
+    clavier = [
+        [InlineKeyboardButton("⚽ FIFA SPORT", callback_data="fifa")],
+        [InlineKeyboardButton("🔮 PRONOSTICS", callback_data="pronostics")],
+        [InlineKeyboardButton("🏆 MATCHS", callback_data="matchs")],
+        [InlineKeyboardButton("🎮 JEU CRASH", callback_data="crash")],
+        [InlineKeyboardButton("💰 MON SOLDE", callback_data="solde")],
+    ]
+    return InlineKeyboardMarkup(clavier)
+
+
+# BOUTON RETOUR
+def bouton_retour():
+    return InlineKeyboardMarkup([
+        [InlineKeyboardButton("🔙 Retour au menu", callback_data="accueil")]
+    ])
+
+
+# COMMANDE START
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    message = (
+        "🔥 BIENVENUE SUR ATYTO GRAND BOT 🔥\n\n"
+        "Ton assistant sportif est prêt !\n\n"
+        "Choisis une option dans le menu ci-dessous."
+    )
+
+    await update.message.reply_text(
+        message,
+        reply_markup=menu_principal()
+    )
+
+
+# AFFICHER LES MATCHS
+async def afficher_matchs(query):
+    texte = "🏆 MATCHS DE DEMONSTRATION\n\n"
+
+    for match in MATCHS_FIFA:
+        texte += (
+            f"⚽ {match['equipe_a']} - {match['equipe_b']}\n"
+            f"1 : {match['cote_a']}\n"
+            f"N : {match['cote_n']}\n"
+            f"2 : {match['cote_b']}\n\n"
+        )
+
+    texte += "Ces données sont des exemples, pas des cotes en direct."
+
+    await query.edit_message_text(
+        texte,
+        reply_markup=bouton_retour()
+    )
+
+
+# PRONOSTICS
+async def afficher_pronostics(query):
+    texte = (
+        "🔮 PRONOSTICS SPORTIFS\n\n"
+        "⚽ Real Madrid - Barcelona\n"
+        "Pronostic de démonstration : victoire Real Madrid.\n\n"
+        "⚽ PSG - Manchester City\n"
+        "Pronostic de démonstration : match serré.\n\n"
+        "⚽ Liverpool - Bayern Munich\n"
+        "Pronostic de démonstration : les deux équipes peuvent marquer.\n\n"
+        "⚠️ Ce sont des exemples, pas des prédictions garanties."
+    )
+
+    await query.edit_message_text(
+        texte,
+        reply_markup=bouton_retour()
+    )
+
+
+# JEU CRASH DE DEMONSTRATION
+async def afficher_crash(query):
+    clavier = [
+        [InlineKeyboardButton("🎮 Jouer une partie", callback_data="jouer_crash")],
+        [InlineKeyboardButton("🔙 Retour", callback_data="accueil")],
+    ]
+
+    await query.edit_message_text(
+        "🎮 JEU CRASH\n\n"
+        "Bienvenue dans le jeu de démonstration !\n\n"
+        "Chaque partie utilise des points fictifs.\n"
+        "Aucun argent réel n'est engagé.",
+        reply_markup=InlineKeyboardMarkup(clavier)
+    )
+
+
+async def jouer_crash(query, user_id):
+    solde = get_solde(user_id)
+    mise = 100
+
+    if solde < mise:
+        await query.edit_message_text(
+            "❌ Solde insuffisant pour jouer.",
+            reply_markup=bouton_retour()
+        )
+        return
+
+    multiplicateur = random.choice([0, 1.5, 2, 3])
