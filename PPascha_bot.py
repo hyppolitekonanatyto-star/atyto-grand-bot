@@ -44,10 +44,3 @@ if __name__ == '__main__':
         # Adaptez le formatage selon la structure de votre API
         texte_message = "⚽ *Derniers scores :*\n\n" + str(donnees)
         envoyer_telegram(texte_message)
-application.add_handler(CommandHandler("start", start))
-application.add_handler(CommandHandler("pronostic", pronostics))
-application.add_handler(CommandHandler("scores", scores))
-application.add_handler(CommandHandler("fifa", commande_fifa))
-application.add_handler(CommandHandler("aide", aide))
-application.add_handler(CallbackQueryHandler(bouton)) logger.info("ATYTO GRAND BOT démarre...")
-application.run_polling(drop_pending_updates=True) if name == "main": main()
