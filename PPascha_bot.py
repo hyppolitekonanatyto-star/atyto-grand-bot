@@ -1,88 +1,58 @@
 import os
 import logging
-import random
 
 from telegram import (
-    InlineKeyboardButton,
-    InlineKeyboardMarkup,
     Update,
+    InlineKeyboardButton,
+    InlineKeyboardMarkup
 )
+
 from telegram.ext import (
     Application,
     CommandHandler,
     CallbackQueryHandler,
-    ContextTypes,
+    ContextTypes
 )
 
 # CONFIGURATION
-TOKEN = os.getenv("BOT_TOKEN", "").strip()
+TOKEN = os.getenv("BOT_TOKEN")
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO,
+    level=logging.INFO
 )
 
-# SOLDES FICTIFS
-SOLDES = {}
-SOLDE_INITIAL = 1000
-
-# MATCHS DE DEMONSTRATION
-MATCHS_FIFA = [
-    {
-        "equipe_a": "Real Madrid",
-        "equipe_b": "Barcelona",
-        "cote_a": 1.90,
-        "cote_n": 3.20,
-        "cote_b": 2.10,
-    },
-    {
-        "equipe_a": "PSG",
-        "equipe_b": "Manchester City",
-        "cote_a": 2.30,
-        "cote_n": 3.10,
-        "cote_b": 2.00,
-    },
-    {
-        "equipe_a": "Liverpool",
-        "equipe_b": "Bayern Munich",
-        "cote_a": 2.00,
-        "cote_n": 3.40,
-        "cote_b": 2.20,
-    },
-]
-
-
-def get_solde(user_id):
-    if user_id not in SOLDES:
-        SOLDES[user_id] = SOLDE_INITIAL
-    return SOLDES[user_id]
+logger = logging.getLogger(name)
 
 
 # MENU PRINCIPAL
 def menu_principal():
     clavier = [
-        [InlineKeyboardButton("⚽ FIFA SPORT", callback_data="fifa")],
-        [InlineKeyboardButton("🔮 PRONOSTICS", callback_data="pronostics")],
-        [InlineKeyboardButton("🏆 MATCHS", callback_data="matchs")],
-        [InlineKeyboardButton("🎮 JEU CRASH", callback_data="crash")],
-        [InlineKeyboardButton("💰 MON SOLDE", callback_data="solde")],
+        [
+            InlineKeyboardButton("⚽ Pronostics", callback_data="pronostics"),
+            InlineKeyboardButton("📊 Scores", callback_data="scores")
+        ],
+        [
+            InlineKeyboardButton("🎮 FIFA eSport", callback_data="fifa"),
+        ],
+        [
+            InlineKeyboardButton("ℹ️ Aide", callback_data="aide")
+        ]
     ]
+
     return InlineKeyboardMarkup(clavier)
-
-
-# BOUTON RETOUR
-def bouton_retour():
-    return InlineKeyboardMarkup([
-        [InlineKeyboardButton("🔙 Retour au menu", callback_data="accueil")]
-    ])
 
 
 # COMMANDE START
 async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
     message = (
         "🔥 BIENVENUE SUR ATYTO GRAND BOT 🔥\n\n"
-        "Ton assistant sportif est prêt !\n\n"
-        "Choisis une option dans le menu ci-dessous."
+        "Ton assistant sportif est disponible !\n\n"
+        "⚽ Pronostics sportifs\n"
+        "📊 Scores des matchs\n"
+        "🎮 FIFA eSport virtuel\n\n"
+        "Choisis une rubrique ci-dessous."
     )
 
     await update.message.reply_text(
@@ -91,70 +61,114 @@ async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
     )
 
 
-# AFFICHER LES MATCHS
-async def afficher_matchs(query):
-    texte = "🏆 MATCHS DE DEMONSTRATION\n\n"
-
-    for match in MATCHS_FIFA:
-        texte += (
-            f"⚽ {match['equipe_a']} - {match['equipe_b']}\n"
-            f"1 : {match['cote_a']}\n"
-            f"N : {match['cote_n']}\n"
-            f"2 : {match['cote_b']}\n\n"
-        )
-
-    texte += "Ces données sont des exemples, pas des cotes en direct."
-
-    await query.edit_message_text(
-        texte,
-        reply_markup=bouton_retour()
-    )
-
-
 # PRONOSTICS
-async def afficher_pronostics(query):
-    texte = (
-        "🔮 PRONOSTICS SPORTIFS\n\n"
-        "⚽ Real Madrid - Barcelona\n"
-        "Pronostic de démonstration : victoire Real Madrid.\n\n"
-        "⚽ PSG - Manchester City\n"
-        "Pronostic de démonstration : match serré.\n\n"
-        "⚽ Liverpool - Bayern Munich\n"
-        "Pronostic de démonstration : les deux équipes peuvent marquer.\n\n"
-        "⚠️ Ce sont des exemples, pas des prédictions garanties."
+async def pronostics(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+        "⚽ PRONOSTICS SPORTIFS\n\n"
+        "Le service de données sportives doit être connecté "
+        "pour fournir les matchs et les analyses réels.\n\n"
+        "Aucun score ni pronostic ne sera inventé."
     )
+
+
+# SCORES
+async def scores(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+        "📊 SCORES SPORTIFS\n\n"
+        "Le service de résultats en direct sera disponible "
+        "après connexion à une API sportive."
+    )
+
+
+# FIFA ESPORT
+async def fifa(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    await update.message.reply_text(
+        "🎮 FIFA ESPORT VIRTUEL\n\n"
+        "Le module FIFA eSport sera connecté à une source "
+        "de données spécialisée.\n\n"
+        "Les résultats devront être vérifiés avant toute analyse."
+    )
+
+
+# BOUTONS DU MENU
+async def bouton(update: Update, context: ContextTypes.DEFAULT_TYPE):
+
+    query = update.callback_query
+    await query.answer()
+
+    if query.data == "pronostics":
+        texte = (
+            "⚽ PRONOSTICS\n\n"
+            "La connexion à l'API sportive reste à configurer."
+        )
+
+    elif query.data == "scores":
+        texte = (
+            "📊 SCORES\n\n"
+            "La connexion aux résultats sportifs reste à configurer."
+        )
+
+    elif query.data == "fifa":
+        texte = (
+            "🎮 FIFA ESPORT\n\n"
+            "Le service spécialisé reste à connecter."
+        )
+
+    elif query.data == "aide":
+        texte = (
+            "ℹ️ AIDE\n\n"
+            "Utilise /start pour afficher le menu principal.\n"
+            "Utilise /pronostic pour les pronostics.\n"
+            "Utilise /scores pour les scores."
+        )
+
+    else:
+        texte = "Commande inconnue."
 
     await query.edit_message_text(
         texte,
-        reply_markup=bouton_retour()
+        reply_markup=menu_principal()
     )
 
 
-# JEU CRASH DE DEMONSTRATION
-async def afficher_crash(query):
-    clavier = [
-        [InlineKeyboardButton("🎮 Jouer une partie", callback_data="jouer_crash")],
-        [InlineKeyboardButton("🔙 Retour", callback_data="accueil")],
-    ]
+# COMMANDE AIDE
+async def aide(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    await query.edit_message_text(
-        "🎮 JEU CRASH\n\n"
-        "Bienvenue dans le jeu de démonstration !\n\n"
-        "Chaque partie utilise des points fictifs.\n"
-        "Aucun argent réel n'est engagé.",
-        reply_markup=InlineKeyboardMarkup(clavier)
+    await update.message.reply_text(
+        "COMMANDES DU BOT\n\n"
+        "/start - Menu principal\n"
+        "/pronostic - Pronostics\n"
+        "/scores - Scores sportifs\n"
+        "/fifa - FIFA eSport\n"
+        "/aide - Aide"
     )
 
 
-async def jouer_crash(query, user_id):
-    solde = get_solde(user_id)
-    mise = 100
+# COMMANDE FIFA
+async def commande_fifa(update: Update, context: ContextTypes.DEFAULT_TYPE):
 
-    if solde < mise:
-        await query.edit_message_text(
-            "❌ Solde insuffisant pour jouer.",
-            reply_markup=bouton_retour()
-        )
-        return
+    await fifa(update, context)
 
-    multiplicateur = random.choice([0, 1.5, 2, 3])
+
+# LANCEMENT DU BOT
+def main():
+
+    if not TOKEN:
+        raise RuntimeError(
+            "ERREUR : la variable BOT_TOKEN est absente sur Render."
+     )
+    application = Application.builder().token(TOKEN).build()
+  application.add_handler(CommandHandler("start", start))
+application.add_handler(CommandHandler("pronostic", pronostics))
+application.add_handler(CommandHandler("scores", scores))
+application.add_handler(CommandHandler("fifa", commande_fifa))
+application.add_handler(CommandHandler("aide", aide))
+application.add_handler(CallbackQueryHandler(bouton))
+logger.info("ATYTO GRAND BOT démarre...")
+application.run_polling(drop_pending_updates=True)
+
+
+if__name__== "__main__": main()  
