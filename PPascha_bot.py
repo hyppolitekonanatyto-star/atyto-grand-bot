@@ -1,174 +1,53 @@
 import os
-import logging
+import requests
+from dotenv import load_dotenv
 
-from telegram import (
-    Update,
-    InlineKeyboardButton,
-    InlineKeyboardMarkup
-)
+# Charger les variables d'environnement
+load_dotenv()
 
-from telegram.ext import (
-    Application,
-    CommandHandler,
-    CallbackQueryHandler,
-    ContextTypes
-)
+TELEGRAM_BOT_TOKEN = os.getenv("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHANNEL_ID = os.getenv("TELEGRAM_CHANNEL_ID")
+SCORES_API_KEY = os.getenv("SCORES_API_KEY")
 
-# CONFIGURATION
-TOKEN = os.getenv("BOT_TOKEN")
+def recuperer_scores():
+    # Remplacez l'URL par celle de votre API
+    url = "https://api.exemple.com/scores"
+    headers = {"Authorization": f"Bearer {SCORES_API_KEY}"}
+    
+    try:
+        reponse = requests.get(url, headers=headers)
+        reponse.raise_for_status()
+        return reponse.json()
+    except requests.exceptions.RequestException as e:
+        print(f"Erreur API : {e}")
+        return None
 
-logging.basicConfig(
-    format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
-)
+def envoyer_telegram(message):
+    url = f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage"
+    payload = {
+        "chat_id": TELEGRAM_CHANNEL_ID,
+        "text": message,
+        "parse_mode": "Markdown"
+    }
+    
+    try:
+        reponse = requests.post(url, json=payload)
+        reponse.raise_for_status()
+        print("Message envoyé avec succès !")
+    except requests.exceptions.RequestException as e:
+        print(f"Erreur Telegram : {e}")
 
-logger = logging.getLogger(name)
-
-
-# MENU PRINCIPAL
-def menu_principal():
-    clavier = [
-        [
-            InlineKeyboardButton("⚽ Pronostics", callback_data="pronostics"),
-            InlineKeyboardButton("📊 Scores", callback_data="scores")
-        ],
-        [
-            InlineKeyboardButton("🎮 FIFA eSport", callback_data="fifa"),
-        ],
-        [
-            InlineKeyboardButton("ℹ️ Aide", callback_data="aide")
-        ]
-    ]
-
-    return InlineKeyboardMarkup(clavier)
-
-
-# COMMANDE START
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    message = (
-        "🔥 BIENVENUE SUR ATYTO GRAND BOT 🔥\n\n"
-        "Ton assistant sportif est disponible !\n\n"
-        "⚽ Pronostics sportifs\n"
-        "📊 Scores des matchs\n"
-        "🎮 FIFA eSport virtuel\n\n"
-        "Choisis une rubrique ci-dessous."
-    )
-
-    await update.message.reply_text(
-        message,
-        reply_markup=menu_principal()
-    )
-
-
-# PRONOSTICS
-async def pronostics(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    await update.message.reply_text(
-        "⚽ PRONOSTICS SPORTIFS\n\n"
-        "Le service de données sportives doit être connecté "
-        "pour fournir les matchs et les analyses réels.\n\n"
-        "Aucun score ni pronostic ne sera inventé."
-    )
-
-
-# SCORES
-async def scores(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    await update.message.reply_text(
-        "📊 SCORES SPORTIFS\n\n"
-        "Le service de résultats en direct sera disponible "
-        "après connexion à une API sportive."
-    )
-
-
-# FIFA ESPORT
-async def fifa(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    await update.message.reply_text(
-        "🎮 FIFA ESPORT VIRTUEL\n\n"
-        "Le module FIFA eSport sera connecté à une source "
-        "de données spécialisée.\n\n"
-        "Les résultats devront être vérifiés avant toute analyse."
-    )
-
-
-# BOUTONS DU MENU
-async def bouton(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    query = update.callback_query
-    await query.answer()
-
-    if query.data == "pronostics":
-        texte = (
-            "⚽ PRONOSTICS\n\n"
-            "La connexion à l'API sportive reste à configurer."
-        )
-
-    elif query.data == "scores":
-        texte = (
-            "📊 SCORES\n\n"
-            "La connexion aux résultats sportifs reste à configurer."
-        )
-
-    elif query.data == "fifa":
-        texte = (
-            "🎮 FIFA ESPORT\n\n"
-            "Le service spécialisé reste à connecter."
-        )
-
-    elif query.data == "aide":
-        texte = (
-            "ℹ️ AIDE\n\n"
-            "Utilise /start pour afficher le menu principal.\n"
-            "Utilise /pronostic pour les pronostics.\n"
-            "Utilise /scores pour les scores."
-        )
-
-    else:
-        texte = "Commande inconnue."
-
-    await query.edit_message_text(
-        texte,
-        reply_markup=menu_principal()
-    )
-
-
-# COMMANDE AIDE
-async def aide(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    await update.message.reply_text(
-        "COMMANDES DU BOT\n\n"
-        "/start - Menu principal\n"
-        "/pronostic - Pronostics\n"
-        "/scores - Scores sportifs\n"
-        "/fifa - FIFA eSport\n"
-        "/aide - Aide"
-    )
-
-
-# COMMANDE FIFA
-async def commande_fifa(update: Update, context: ContextTypes.DEFAULT_TYPE):
-
-    await fifa(update, context)
-
-
-# LANCEMENT DU BOT
-def main():
-
-    if not TOKEN:
-        raise RuntimeError(
-            "ERREUR : la variable BOT_TOKEN est absente sur Render."
-     )
-    application = Application.builder().token(TOKEN).build()
-  application.add_handler(CommandHandler("start", start))
+# Exemple de formatage et d'envoi
+if __name__ == '__main__':
+    donnees = recuperer_scores()
+    if donnees:
+        # Adaptez le formatage selon la structure de votre API
+        texte_message = "⚽ *Derniers scores :*\n\n" + str(donnees)
+        envoyer_telegram(texte_message)
+application.add_handler(CommandHandler("start", start))
 application.add_handler(CommandHandler("pronostic", pronostics))
 application.add_handler(CommandHandler("scores", scores))
 application.add_handler(CommandHandler("fifa", commande_fifa))
 application.add_handler(CommandHandler("aide", aide))
-application.add_handler(CallbackQueryHandler(bouton))
-logger.info("ATYTO GRAND BOT démarre...")
-application.run_polling(drop_pending_updates=True)
-
-
-if__name__== "__main__": main()  
+application.add_handler(CallbackQueryHandler(bouton)) logger.info("ATYTO GRAND BOT démarre...")
+application.run_polling(drop_pending_updates=True) if name == "main": main()
